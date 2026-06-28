@@ -4,9 +4,11 @@ using UnityEngine.InputSystem;
 public class PlayerMovement : MonoBehaviour
 {
     public float speed = 5f;
+    public float jumpForce = 7f;
 
     private Rigidbody rb;
     private Vector3 movement;
+    private bool isGrounded = true;
 
     void Awake()
     {
@@ -38,6 +40,12 @@ public class PlayerMovement : MonoBehaviour
             movement.x -= 1f;
         }
 
+        if (Keyboard.current.spaceKey.wasPressedThisFrame && isGrounded)
+        {
+            rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+            isGrounded = false;
+        }
+
         movement = movement.normalized;
     }
 
@@ -45,5 +53,10 @@ public class PlayerMovement : MonoBehaviour
     {
         Vector3 newPosition = rb.position + movement * speed * Time.fixedDeltaTime;
         rb.MovePosition(newPosition);
+    }
+
+    private void OnCollisionEnter(Collision collision)
+    {
+        isGrounded = true;
     }
 }
