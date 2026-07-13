@@ -9,11 +9,14 @@ public class PlayerMovement : MonoBehaviour
     private Rigidbody rb;
     private Vector3 movement;
     private bool isGrounded = true;
+    private GameManager gameManager;
 
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
         rb.freezeRotation = true;
+
+        gameManager = FindAnyObjectByType<GameManager>();
     }
 
     void Update()
@@ -44,6 +47,11 @@ public class PlayerMovement : MonoBehaviour
         {
             rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
             isGrounded = false;
+        }
+
+        if (transform.position.y < -5f)
+        {
+            gameManager.GameOver();
         }
 
         movement = movement.normalized;
