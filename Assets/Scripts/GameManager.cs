@@ -1,30 +1,62 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.InputSystem;
 using TMPro;
 
 public class GameManager : MonoBehaviour
 {
     [SerializeField]
-    private PlatformSpawner platformSpawner;
-
-    [SerializeField]
     private TMP_Text scoreText;
 
-    private int score;
+    [SerializeField]
+    private TMP_Text gameOverText;
 
-    void Start()
+    private int score;
+    private bool isGameOver;
+
+    private void Start()
     {
-        platformSpawner.SpawnPlatform();
+        Time.timeScale = 1f;
         UpdateScoreUI();
+
+        if (gameOverText != null)
+        {
+            gameOverText.gameObject.SetActive(false);
+        }
+    }
+
+    private void Update()
+    {
+        if (!isGameOver || Keyboard.current == null)
+        {
+            return;
+        }
+
+        if (Keyboard.current.rKey.wasPressedThisFrame)
+        {
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(
+                SceneManager.GetActiveScene().buildIndex
+            );
+        }
     }
 
     public void GameOver()
     {
+        if (isGameOver)
+        {
+            return;
+        }
+
+        isGameOver = true;
         Debug.Log("Game Over");
 
-        SceneManager.LoadScene(
-            SceneManager.GetActiveScene().buildIndex
-        );
+        if (gameOverText != null)
+        {
+            gameOverText.gameObject.SetActive(true);
+        }
+
+        Time.timeScale = 0f;
     }
 
     public void AddScore(int amount)
