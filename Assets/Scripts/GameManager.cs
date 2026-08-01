@@ -11,8 +11,18 @@ public class GameManager : MonoBehaviour
     [SerializeField]
     private TMP_Text gameOverText;
 
+    [SerializeField]
+    private float startingWorldSpeed = 10f;
+
+    [SerializeField]
+    private float speedIncreasePerSecond = 0.25f;
+
     private int score;
     private bool isGameOver;
+    private float elapsedRunTime;
+
+    public float CurrentWorldSpeed =>
+        startingWorldSpeed + elapsedRunTime * speedIncreasePerSecond;
 
     private void Start()
     {
@@ -27,12 +37,13 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
-        if (!isGameOver || Keyboard.current == null)
+        if (!isGameOver)
         {
+            elapsedRunTime += Time.deltaTime;
             return;
         }
 
-        if (Keyboard.current.rKey.wasPressedThisFrame)
+        if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
         {
             Time.timeScale = 1f;
             SceneManager.LoadScene(

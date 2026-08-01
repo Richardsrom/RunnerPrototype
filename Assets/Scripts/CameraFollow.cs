@@ -8,6 +8,11 @@ public class CameraFollow : MonoBehaviour
     [SerializeField]
     private Vector3 offset = new Vector3(0f, 5f, -8f);
 
+    [SerializeField]
+    private float smoothTime = 0.15f;
+
+    private Vector3 followVelocity;
+
     void LateUpdate()
     {
         if (target == null)
@@ -15,6 +20,13 @@ public class CameraFollow : MonoBehaviour
             return;
         }
 
-        transform.position = target.position + offset;
+        Vector3 targetPosition = target.position + offset;
+
+        transform.position = Vector3.SmoothDamp(
+            transform.position,
+            targetPosition,
+            ref followVelocity,
+            smoothTime
+        );
     }
 }

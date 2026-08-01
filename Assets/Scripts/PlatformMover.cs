@@ -12,11 +12,13 @@ public class PlatformMover : MonoBehaviour
     private float destroyAtZ = -15f;
 
     private PlatformSpawner platformSpawner;
+    private GameManager gameManager;
     private bool hasSpawnedNextPlatform;
 
     void Awake()
     {
         platformSpawner = FindAnyObjectByType<PlatformSpawner>();
+        gameManager = FindAnyObjectByType<GameManager>();
     }
 
     public void Initialize(PlatformSpawner spawner)
@@ -26,7 +28,14 @@ public class PlatformMover : MonoBehaviour
 
     void Update()
     {
-        transform.position += Vector3.back * speed * Time.deltaTime;
+        float currentSpeed = speed;
+
+        if (gameManager != null)
+        {
+            currentSpeed = gameManager.CurrentWorldSpeed;
+        }
+
+        transform.position += Vector3.back * currentSpeed * Time.deltaTime;
 
         if (!hasSpawnedNextPlatform && transform.position.z < spawnNextAtZ)
         {
